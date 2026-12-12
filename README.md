@@ -14,7 +14,7 @@ itself draws the UI — no panel widgets are scraped or polled.
 
 ## Install
 
-1. Download `AutoAITag.unitypackage`.
+1. Download `jp.lilxyzw.autoaitag-x.x.x.unitypackage` (`x.x.x` is the release version).
 2. In Unity, open `Assets ▸ Import Package ▸ Custom Package…`, pick the file and press **Import**
    (dragging the `.unitypackage` into the Project window works too).
 
@@ -61,11 +61,12 @@ In practice, most VRChat worlds should carry all three AI tags. Before unticking
 - **AI Assets is almost always needed.** Lightmap baking runs a denoiser, and denoisers are AI-based:
   [Blender's Denoise node](https://docs.blender.org/manual/en/5.3/compositing/types/filter/denoise.html) and
   Unity's [denoiser used by the Progressive Lightmapper and the HDRP Path Tracer](https://docs.unity3d.com/Packages/com.unity.rendering.denoising@1.0/manual/index.html)
-  (NVIDIA OptiX and Intel Open Image Denoise) are both neural-network based. On top of that, essentially every
-  current image generation model *is* a denoiser — it repeatedly denoises noise guided by a prompt — so a
-  "denoised" image cannot be told apart from a "generated" one in the first place. And you cannot realistically
-  guarantee that assets you bought or downloaded years ago contain no AI output: leaving `ai_assets` off amounts
-  to claiming that every model, texture and sound in your world was made by you, from scratch.
+  (NVIDIA OptiX and Intel Open Image Denoise) are both neural-network based. On top of that, the image
+  generation models that are mainstream today are diffusion models, and a diffusion model *is* a denoiser —
+  it repeatedly denoises noise guided by a prompt — so a "denoised" image cannot be told apart from a
+  "generated" one in the first place. And you cannot realistically guarantee that assets you bought or
+  downloaded years ago contain no AI output: leaving `ai_assets` off amounts to claiming that every model,
+  texture and sound in your world was made by you, from scratch.
 - **AI Code is almost always needed.** Shaders and Udon/UdonSharp scripts are commonly written with AI
   assistance now. This tool itself was developed with AI assistance.
 - **Other AI is almost always needed.** Helper tools used while building a world, translation of in-world text,
