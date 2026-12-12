@@ -1,9 +1,10 @@
 # AutoAITag
 
-An editor extension that pre-selects the **AI Usage** tags in the VRChat SDK Control Panel
-(`VRChat SDK ▸ Show Control Panel ▸ Content`), so you don't have to tick the same boxes for every world.
+An editor extension that pre-selects the **AI Usage** tags and fills in the **AI Usage Details** text in the
+VRChat SDK Control Panel (`VRChat SDK ▸ Show Control Panel ▸ Content`), so you don't have to tick the same boxes
+and retype the same text for every world.
 
-It only fills the selection in, once per world load. You can still change it by hand afterwards, and the SDK
+It only fills the values in, once per world load. You can still change them by hand afterwards, and the SDK
 itself draws the UI — no panel widgets are scraped or polled.
 
 ## Requirements
@@ -24,7 +25,8 @@ already in your project. Once the import has finished compiling, `Edit ▸ Prefe
 ## Usage
 
 1. `Edit ▸ Preferences ▸ Auto AI Tag` (under the **User** tab).
-2. Tick the tags you want applied: **AI Assets**, **AI Code**, **Other AI**, or **No AI**.
+2. Tick the tags you want applied: **AI Assets**, **AI Code**, **Other AI**, or **No AI**. Optionally type the
+   **AI Usage Details** text.
 3. Open the Control Panel. The selection is applied as soon as the world's Content information has loaded.
 
 Notes:
@@ -33,11 +35,16 @@ Notes:
   `<AppData>\Unity\Editor-5.x\Preferences\AutoAITag\Settings.asset`
 - **No AI** is exclusive: when it is ticked it is applied on its own, matching the SDK's own behaviour.
 - Untick all four boxes to switch the extension off; nothing is changed in that case.
-- The selection is applied once per content load, so a manual change you make in the panel is left alone.
+- The selection is applied once per content load, so a manual change you make in the panel is left alone. This
+  also covers the case where the world was uploaded by an older SDK: the extension then applies its settings and
+  saves them, which unlocks the upload button.
 - **Existing worlds:** uploading a new build does not change a world's tags. The tags have to be saved with
   **Save Changes** in the panel — the SDK will not upload until you do.
-- The extension never writes the **AI Usage Details** text; use that field to explain what you actually did.
-  When **No AI** is applied, that text is cleared, exactly as in the panel itself.
+- **AI Usage Details:** type the text you want used into the *AI Usage Details* box in Preferences and it is
+  filled in together with the tags. Leave it empty and the field is left untouched, so a description you wrote
+  for an existing world survives. The text is trimmed, cut at 512 characters (the limit the panel itself allows)
+  and put on a single line, because the panel's field is a single-line one. When **No AI** is applied the text is
+  cleared, exactly as in the panel itself.
 
 ## Background: AI usage disclosure (SDK 3.10.7)
 
@@ -53,6 +60,7 @@ from the SDK Control Panel without an AI usage selection. The options and tags, 
 | No AI | `ai_none` | No generative AI was used. Cannot be combined with the others |
 
 The optional **AI Usage Details** field (up to 512 characters) is shown on your world page next to the tags.
+It is hidden and cleared when **No AI** is selected.
 
 ## Which tags should you pick?
 
@@ -84,7 +92,9 @@ Two Harmony patches on `VRC.SDK3.Editor.VRCSdkControlPanelWorldBuilder`:
 
 - `CreateContentInfoGUI` (prefix) — marks that a world's content information is being loaded.
 - `RefreshAiUsageFields` (prefix) — once per load, replaces the `ai_*` entries of the private `_worldData.Tags`
-  list with the configured tags. The SDK then repaints the four toggles from that data.
+  list with the configured tags and writes the configured details text to `_worldData.AiDisclosure`. The SDK then
+  repaints the four toggles and the details field from that data. For a world that has not been uploaded yet the
+  text is mirrored into `WorldBuilderSessionState`, which is where the panel keeps new worlds until they are built.
 
 Settings live in a `ScriptableSingleton<T>` marked with `[FilePath(..., Location.PreferencesFolder)]`.
 
@@ -92,8 +102,9 @@ Settings live in a `ScriptableSingleton<T>` marked with `[FilePath(..., Location
 
 - **Worlds only.** The Avatar SDK has no AI usage section as of 3.10.7.
 - **Scripted / CI uploads are not covered** (`BuildAndUpload`, `UploadLastBuild`). Set the tags yourself in
-  `VRCWorld.Tags`, or with `VRCApi.UpdateWorldInfo` for existing worlds. From SDK 3.11.0 onwards a missing
-  selection fails those uploads with an `AiUsageException`.
-- The patches rely on SDK internals (two method names and the private `_worldData` field). If VRChat renames
-  them, the extension logs an error when the editor starts and stops working — update `AutoAITagApplier.cs`.
+  `VRCWorld.Tags` and the details text in `VRCWorld.AiDisclosure`, or use `VRCApi.UpdateWorldInfo` for existing
+  worlds. From SDK 3.11.0 onwards a missing selection fails those uploads with an `AiUsageException`.
+- The patches rely on SDK internals (two method names and the private `_worldData` / `_isNewWorld` fields). If
+  VRChat renames them, the extension logs an error when the editor starts and stops working — update
+  `AutoAITagApplier.cs`.
 - Tested against SDK 3.10.7 and Unity 2022.3.22.

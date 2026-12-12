@@ -15,6 +15,8 @@ namespace AutoAITag
         static readonly string[] AI_USAGE_TAGS = { "ai_none", "ai_assets", "ai_code", "ai_other" };
         static readonly AccessTools.FieldRef<VRCSdkControlPanelWorldBuilder, VRCWorld> WorldData =
             AccessTools.FieldRefAccess<VRCSdkControlPanelWorldBuilder, VRCWorld>("_worldData");
+        static readonly AccessTools.FieldRef<VRCSdkControlPanelWorldBuilder, bool> IsNewWorld =
+            AccessTools.FieldRefAccess<VRCSdkControlPanelWorldBuilder, bool>("_isNewWorld");
 
         static bool loading;
 
@@ -30,15 +32,30 @@ namespace AutoAITag
             if (!loading) return;
             loading = false;
 
-            var tags = AutoAITagSettings.instance.SelectedTags();
+            var settings = AutoAITagSettings.instance;
+            var tags = settings.SelectedTags();
             if (tags.Length == 0) return;
 
             ref VRCWorld world = ref WorldData(__instance);
             var list = world.Tags ?? new List<string>();
             list.RemoveAll(t => AI_USAGE_TAGS.Contains(t));
             list.AddRange(tags);
-            if (tags[0] == "ai_none") world.AiDisclosure = "";
+
+            // No AI hides and clears the details field, exactly as the panel does. Otherwise the configured
+            // text is only applied when it is not empty, so existing details are kept as they are. Newlines are
+            // dropped because the panel's field is a single-line text field.
+            var disclosure = tags[0] == "ai_none" ? "" : settings.DisclosureOrNull();
+            if (disclosure != null) world.AiDisclosure = disclosure.Replace("\r", " ").Replace("\n", " ");
+
             world.Tags = list;
+
+            // New worlds live in SessionState until they are uploaded, so mirror what we changed there too. The tags
+            // have to be mirrored as a whole: the panel restores both values from SessionState on the next load.
+            if (IsNewWorld(__instance))
+            {
+                WorldBuilderSessionState.WorldTags = string.Join("|", world.Tags);
+                WorldBuilderSessionState.WorldAiDisclosure = world.AiDisclosure ?? "";
+            }
         }
     }
 }
