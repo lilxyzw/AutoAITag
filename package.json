@@ -1,0 +1,13 @@
+{
+    "name": "jp.lilxyzw.autoaitag",
+    "displayName": "AutoAITag",
+    "version": "1.0.0",
+    "unity": "2022.3",
+    "description": "Automatically selects the AI usage tags in the VRChat SDK Control Panel.",
+    "author": {
+        "name": "lilxyzw"
+    },
+    "vpmDependencies": {
+        "com.vrchat.worlds": "3.10.7"
+    }
+}

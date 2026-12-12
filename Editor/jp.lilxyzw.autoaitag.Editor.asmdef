@@ -1,0 +1,21 @@
+{
+    "name": "jp.lilxyzw.autoaitag.Editor",
+    "rootNamespace": "AutoAITag",
+    "references": [
+        "VRC.SDKBase.Editor",
+        "VRC.SDK3.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "0Harmony.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
